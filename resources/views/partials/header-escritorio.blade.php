@@ -8,7 +8,10 @@
 @php
 
     $principales = [
-        ['label' => 'Productos', 'route' => 'productos', 'activo' => request()->routeIs('producto') && ! $desdeVehiculos],
+        ['label' => 'Productos', 'route' => 'productos', 'exacto' => (request()->routeIs('productos') && ! $enPesados) || (request()->routeIs('producto') && ! $desdeVehiculos)],
+        // Es Productos con el filtro de pesados, no una página aparte.
+        // Se ve como el botón Carrito, con un camión rojo.
+        ['label' => 'Pesados', 'route' => 'productos', 'params' => ['pesados' => 1], 'exacto' => $enPesados, 'boton' => true],
         ['label' => 'Búsqueda por marca', 'route' => 'vehiculos', 'activo' => $desdeVehiculos, 'privada' => true],
         ['label' => 'Mis Pedidos', 'route' => 'pedidos', 'privada' => true],
     ];
@@ -109,15 +112,23 @@
     {{-- Fila de abajo --}}
     <nav class="flex items-center justify-end gap-6 pt-3">
         @foreach($principales as $item)
-            @php $activo = ($item['activo'] ?? false) || request()->routeIs($item['route']); @endphp
+            @php $activo = $item['exacto'] ?? (($item['activo'] ?? false) || request()->routeIs($item['route'])); @endphp
             @if($bloqueada($item))
                 <button type="button" x-data @click="$dispatch('abrir-login')"
                         title="Ingresá con tu usuario para ver {{ $item['label'] }}"
                         class="shrink-0 cursor-pointer text-[15px] leading-none text-slate-400">
                     {{ $item['label'] }}
                 </button>
+            @elseif($item['boton'] ?? false)
+                {{-- Mismo estilo que Carrito; estando en la sección, un anillo la marca. --}}
+                <a wire:navigate href="{{ route($item['route'], $item['params'] ?? []) }}"
+                   @if($activo) aria-current="page" @endif
+                   class="inline-flex h-[42px] shrink-0 items-center gap-2 rounded-[4px] bg-[#002B56] px-5 text-[15px] font-semibold text-white transition hover:bg-[#0A2249] {{ $activo ? 'ring-2 ring-[#E11A22] ring-offset-2' : '' }}">
+                    {{ $item['label'] }}
+                    @include('partials.icono-camion', ['class' => 'h-6 w-6 text-[#E11A22]'])
+                </a>
             @else
-                <a wire:navigate href="{{ route($item['route']) }}"
+                <a wire:navigate href="{{ route($item['route'], $item['params'] ?? []) }}"
                    class="nav-link shrink-0 text-[15px] leading-none text-[#101828] {{ $activo ? 'active text-[#002B56]' : '' }}">
                     {{ $item['label'] }}
                 </a>

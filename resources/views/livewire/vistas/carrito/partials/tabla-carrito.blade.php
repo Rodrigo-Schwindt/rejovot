@@ -5,7 +5,7 @@
 </p>
 {{-- relative: los sr-only (absolute) del encabezado quedan dentro del recorte y no ensanchan la página en mobile. --}}
 <div class="anim-entrada relative overflow-x-auto bg-white max-lg:overscroll-x-contain max-lg:[-webkit-overflow-scrolling:touch]" style="--retraso: 140">
-    <table class="w-full min-w-[820px] border-collapse">
+    <table class="w-full min-w-[880px] border-collapse">
         <thead>
             <tr class="border-b border-slate-200 bg-[#F8F8F8] text-[17px] font-semibold text-black">
                 <th class="w-[76px] px-3 py-4"><span class="sr-only">Imagen</span></th>
@@ -14,7 +14,7 @@
                 <th class="w-[16%] px-3 py-4 pr-6 text-right">Cantidad</th>
                 <th class="w-[16%] px-3 py-4 text-center">Subtotal</th>
                 <th class="w-[10%] px-3 py-4 text-center">Stock</th>
-                <th class="w-[76px] px-3 py-4 text-center"><span class="sr-only">Acciones</span></th>
+                <th class="w-[136px] px-3 py-4 text-center"><span class="sr-only">Acciones</span></th>
             </tr>
         </thead>
         <tbody>

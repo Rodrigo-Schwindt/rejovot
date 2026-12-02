@@ -13,6 +13,19 @@
     @if(session('success'))<div class="alert-success">{{ session('success') }}</div>@endif
     @if($errors->any())<div class="alert-error"><ul class="list-disc pl-5">@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>@endif
 
+    {{-- Pesado: en el sitio aparece en «Pesados» del header. --}}
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
+        <div>
+            <span class="sec-label">Producto pesado</span>
+            <p class="mt-1 text-sm text-slate-500">
+                {{ $producto->pesado
+                    ? 'Está marcado como pesado: aparece en «Pesados» del sitio.'
+                    : 'Marcalo para que aparezca en «Pesados» del sitio.' }}
+            </p>
+        </div>
+        @include('livewire.catalogo.partials.boton-pesado')
+    </div>
+
     <div class="rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
         <span class="sec-label">Así se ve en Google</span>
         @include('livewire.metadata.partials.vista-google', [

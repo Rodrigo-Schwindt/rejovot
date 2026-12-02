@@ -12,6 +12,9 @@ use App\Livewire\Vistas\Reclamos\ReclamosPage;
 use App\Http\Controllers\Clientes\VendedoresAdminController;
 use App\Http\Controllers\Auth\IngresoController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Asesor\AsesorIaController;
+use App\Http\Controllers\Asesor\AsesorChatController;
+use App\Http\Controllers\Asesor\BandejaController;
 use App\Http\Controllers\Catalogo\ProductosAdminController;
 use App\Http\Controllers\Contacto\ContactManager;
 use App\Http\Controllers\Metadata\MetadataCrud;
@@ -46,6 +49,14 @@ Route::get('/productos', ProductosPage::class)->name('productos');
 Route::get('/productos/{codigo}', ProductoDetallePage::class)->where('codigo', '.+')->name('producto');
 // Sólo con sesión del sitio: sin cliente o vendedor no hay nada que mostrar.
 Route::middleware('auth:sitio')->group(function () {
+    // Asesor IA: chat del cliente (nativo en la zona de clientes).
+    Route::post('/asesor/mensaje', [AsesorChatController::class, 'enviar'])->middleware('throttle:40,1')->name('asesor.enviar');
+    Route::post('/asesor/foto', [AsesorChatController::class, 'foto'])->middleware('throttle:30,1')->name('asesor.foto');
+    Route::get('/asesor/mensajes', [AsesorChatController::class, 'mensajes'])->middleware('throttle:120,1')->name('asesor.mensajes');
+    Route::post('/asesor/mensaje/{message}/feedback', [AsesorChatController::class, 'feedback'])->middleware('throttle:30,1')->name('asesor.feedback');
+    Route::post('/asesor/carrito', [AsesorChatController::class, 'agregarCarrito'])->middleware('throttle:60,1')->name('asesor.carrito');
+    // Asesor IA a pantalla completa (además de la burbuja flotante).
+    Route::get('/asesor', \App\Livewire\Vistas\Asesor\AsesorPaginaPage::class)->name('asesor.pagina');
     Route::get('/carrito', CarritoPage::class)->name('carrito');
     Route::get('/mis-pedidos', MisPedidosPage::class)->name('pedidos');
     Route::get('/estado-de-cuenta', EstadoCuentaPage::class)->name('cuenta');
@@ -100,6 +111,37 @@ Route::post('/logout', [LoginController::class, 'logout'])->middleware('auth')->
 Route::middleware(['admin', 'viewer.readonly'])->prefix('admin')->group(function () {
     Route::get('/', fn () => redirect()->route('admin.contacto'))->name('admin');
 
+    // Asesor IA (Centro IA): configuración del asistente.
+    Route::get('/asesor-ia', [AsesorIaController::class, 'index'])->name('admin.asesor.index');
+    Route::post('/asesor-ia', [AsesorIaController::class, 'save'])->name('admin.asesor.save');
+    Route::get('/asesor-ia/modelos', [AsesorIaController::class, 'direccionamiento'])->name('admin.asesor.modelos');
+    Route::post('/asesor-ia/modelos', [AsesorIaController::class, 'guardarDireccionamiento'])->name('admin.asesor.modelos.guardar');
+    Route::get('/asesor-ia/estilos', [AsesorIaController::class, 'estilos'])->name('admin.asesor.estilos');
+    Route::post('/asesor-ia/estilos', [AsesorIaController::class, 'estiloCrear'])->name('admin.asesor.estilos.crear');
+    Route::post('/asesor-ia/estilos/desactivar', [AsesorIaController::class, 'estiloDesactivar'])->name('admin.asesor.estilos.desactivar');
+    Route::put('/asesor-ia/estilos/{estilo}', [AsesorIaController::class, 'estiloActualizar'])->name('admin.asesor.estilos.actualizar');
+    Route::post('/asesor-ia/estilos/{estilo}/activar', [AsesorIaController::class, 'estiloActivar'])->name('admin.asesor.estilos.activar');
+    Route::delete('/asesor-ia/estilos/{estilo}', [AsesorIaController::class, 'estiloEliminar'])->name('admin.asesor.estilos.eliminar');
+    Route::get('/asesor-ia/probar', [AsesorIaController::class, 'probar'])->name('admin.asesor.probar');
+    Route::post('/asesor-ia/probar', [AsesorIaController::class, 'probarResponder'])->name('admin.asesor.probar.responder');
+    Route::get('/asesor-ia/busqueda', [AsesorIaController::class, 'revisar'])->name('admin.asesor.busqueda');
+    Route::post('/asesor-ia/busqueda', [AsesorIaController::class, 'revisarBuscar'])->name('admin.asesor.busqueda.buscar');
+    Route::get('/asesor-ia/analitica', [AsesorIaController::class, 'analitica'])->name('admin.asesor.analitica');
+    Route::get('/asesor-ia/reglas', [AsesorIaController::class, 'reglas'])->name('admin.asesor.reglas');
+    Route::post('/asesor-ia/reglas', [AsesorIaController::class, 'reglaCrear'])->name('admin.asesor.reglas.crear');
+    Route::put('/asesor-ia/reglas/{regla}', [AsesorIaController::class, 'reglaActualizar'])->name('admin.asesor.reglas.actualizar');
+    Route::delete('/asesor-ia/reglas/{regla}', [AsesorIaController::class, 'reglaEliminar'])->name('admin.asesor.reglas.eliminar');
+    Route::get('/asesor-ia/aprendizaje', [AsesorIaController::class, 'aprendizaje'])->name('admin.asesor.aprendizaje');
+    Route::get('/asesor-ia/versiones', [AsesorIaController::class, 'versiones'])->name('admin.asesor.versiones');
+    Route::post('/asesor-ia/versiones/{version}/restaurar', [AsesorIaController::class, 'restaurar'])->name('admin.asesor.versiones.restaurar');
+    Route::post('/asesor-ia/feedback/{feedback}/aprobar', [AsesorIaController::class, 'aprobar'])->name('admin.asesor.aprobar');
+    Route::post('/asesor-ia/mejorar-prompt', [AsesorIaController::class, 'mejorarPrompt'])->name('admin.asesor.mejorar');
+    Route::post('/asesor-ia/aplicar-borrador', [AsesorIaController::class, 'aplicarBorrador'])->name('admin.asesor.aplicar');
+    Route::get('/asesor-ia/bandeja', [BandejaController::class, 'index'])->name('admin.asesor.bandeja');
+    Route::get('/asesor-ia/bandeja/{conversacion}', [BandejaController::class, 'ver'])->name('admin.asesor.bandeja.ver');
+    Route::post('/asesor-ia/bandeja/{conversacion}/responder', [BandejaController::class, 'responder'])->name('admin.asesor.bandeja.responder');
+    Route::post('/asesor-ia/bandeja/{conversacion}/devolver', [BandejaController::class, 'devolver'])->name('admin.asesor.bandeja.devolver');
+
     Route::get('/sliders', [SlidersController::class, 'index'])->name('admin.sliders.index');
     Route::get('/sliders/create', [SlidersController::class, 'create'])->name('admin.sliders.create');
     Route::post('/sliders', [SlidersController::class, 'store'])->name('admin.sliders.store');
@@ -111,6 +153,7 @@ Route::middleware(['admin', 'viewer.readonly'])->prefix('admin')->group(function
     Route::get('/productos', [ProductosAdminController::class, 'index'])->name('admin.catalogo.index');
     Route::patch('/productos/{producto}/ocultar', [ProductosAdminController::class, 'ocultar'])->name('admin.catalogo.ocultar');
     Route::patch('/productos/{producto}/destacar', [ProductosAdminController::class, 'destacar'])->name('admin.catalogo.destacar');
+    Route::patch('/productos/{producto}/pesado', [ProductosAdminController::class, 'pesado'])->name('admin.catalogo.pesado');
     Route::post('/productos/destacados/limpiar', [ProductosAdminController::class, 'limpiarDestacados'])->name('admin.catalogo.destacados.limpiar');
     Route::get('/productos/{producto}/seo', [ProductosAdminController::class, 'seo'])->name('admin.catalogo.seo');
     Route::patch('/productos/{producto}/seo', [ProductosAdminController::class, 'guardarSeo'])->name('admin.catalogo.seo.guardar');

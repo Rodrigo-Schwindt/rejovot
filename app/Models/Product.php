@@ -27,6 +27,8 @@ class Product extends Model
         'published',
         'oculto',
         'destacado',
+        // Lo marca el admin; el sync de Odoo no lo toca.
+        'pesado',
         'discount_percent',
         'discount_from',
         'discount_to',
@@ -47,6 +49,7 @@ class Product extends Model
             'published' => 'boolean',
             'oculto' => 'boolean',
             'destacado' => 'boolean',
+            'pesado' => 'boolean',
             'discount_percent' => 'decimal:2',
             'extra_image_ids' => 'array',
             'discount_from' => 'datetime',

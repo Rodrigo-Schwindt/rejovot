@@ -85,6 +85,23 @@ class CarritoPage extends Component
         $this->dispatch('show-toast', message: "Se quitó {$codigo} del carrito.", type: 'success');
     }
 
+    /** Pasa un producto al otro carrito (principal ↔ alternativo). */
+    public function mover(string $codigo, Carrito $carrito): void
+    {
+        $destino = $carrito->mover($codigo);
+        $this->sincronizarCantidades($carrito);
+
+        if (! $destino) {
+            $this->dispatch('show-toast', message: "{$codigo} ya no estaba en este carrito.", type: 'error');
+
+            return;
+        }
+
+        $this->dispatch('show-toast', type: 'success', message: $destino === Carrito::ALTERNATIVO
+            ? "Se pasó {$codigo} al carrito alternativo."
+            : "Se pasó {$codigo} al carrito principal.");
+    }
+
     public function cancelar(Carrito $carrito): void
     {
         $carrito->vaciar();

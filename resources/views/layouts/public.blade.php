@@ -41,11 +41,14 @@
         $wssp = $wsspItem->value ?? $contactData?->wssp;
         // En el detalle de un producto queda activa la sección desde la que se llegó.
         $desdeVehiculos = request()->routeIs('producto') && request('desde') === 'vehiculos';
+        // «Pesados» es el listado de Productos con ese filtro: se marca una u otra sección.
+        $enPesados = request()->routeIs('productos') && request()->boolean('pesados');
         // Estas secciones no tienen sentido sin sesión: se ven apagadas y no navegan.
         $soloConSesion = ! auth('sitio')->check();
 
         $navItems = [
-            ['label' => 'Productos', 'route' => 'productos', 'activo' => request()->routeIs('producto') && ! $desdeVehiculos],
+            ['label' => 'Productos', 'route' => 'productos', 'exacto' => (request()->routeIs('productos') && ! $enPesados) || (request()->routeIs('producto') && ! $desdeVehiculos)],
+            ['label' => 'Pesados', 'route' => 'productos', 'params' => ['pesados' => 1], 'exacto' => $enPesados],
             ['label' => 'Búsqueda por marca', 'route' => 'vehiculos', 'activo' => $desdeVehiculos, 'privada' => true],
             ['label' => 'Carrito', 'route' => 'carrito', 'privada' => true],
             ['label' => 'Mis Pedidos', 'route' => 'pedidos', 'privada' => true],
@@ -123,7 +126,7 @@
 
             <nav class="space-y-1 px-5 py-6">
                 @foreach($navItems as $item)
-                    @php $activo = ($item['activo'] ?? false) || ($item['route'] && request()->routeIs($item['route'])); @endphp
+                    @php $activo = $item['exacto'] ?? (($item['activo'] ?? false) || ($item['route'] && request()->routeIs($item['route']))); @endphp
                     @if($bloqueada($item))
                         {{-- Sin sesión: apagada, y al tocarla se abre el ingreso. --}}
                         <button type="button" @click="open = false; $dispatch('abrir-login')"
@@ -131,13 +134,15 @@
                             {{ $item['label'] }}
                         </button>
                     @else
-                        <a href="{{ $item['route'] ? route($item['route']) : '#' }}"
+                        <a href="{{ $item['route'] ? route($item['route'], $item['params'] ?? []) : '#' }}"
                            @click="open = false"
                            class="flex items-center justify-between rounded-lg px-4 py-3 text-[15px] font-medium transition
                                   {{ $activo ? 'bg-[#002B56] text-white shadow-md' : 'text-slate-700 hover:bg-slate-50 hover:text-[#002B56]' }}">
                             {{ $item['label'] }}
                             @if($item['route'] === 'carrito')
                                 @include('partials.contador-carrito')
+                            @elseif($item['label'] === 'Pesados')
+                                @include('partials.icono-camion', ['class' => 'h-6 w-6 text-[#E11A22]'])
                             @endif
                         </a>
                     @endif
@@ -226,6 +231,16 @@
             </svg>
         </a>
     @endif
+
+    {{-- Asesor IA: solo para clientes/vendedores logueados (zona privada).
+         En /asesor el chat ya ocupa toda la página: va solo el script, no la burbuja. --}}
+    @auth('sitio')
+        @if(request()->routeIs('asesor.pagina'))
+            @include('partials.asesor-ia-script')
+        @else
+            @include('partials.asesor-ia-chat')
+        @endif
+    @endauth
 
     @livewire('footer')
 

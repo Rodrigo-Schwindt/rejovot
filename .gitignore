@@ -1,6 +1,10 @@
 *.log
 .DS_Store
 .env
+*.zip
+*.claude
+
+*.pdf
 .env.backup
 .env.production
 .phpactor.json

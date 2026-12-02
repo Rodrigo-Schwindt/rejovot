@@ -165,6 +165,58 @@ class Carrito
         Session::put($this->claveSesion(), $lineas);
     }
 
+    /** El otro carrito: el alternativo si se está en el principal, y al revés. */
+    public function otro(): string
+    {
+        return $this->esAlternativo() ? self::PRINCIPAL : self::ALTERNATIVO;
+    }
+
+    /**
+     * Pasa un producto del carrito activo al otro. Si allá ya estaba, se suman
+     * las cantidades. Devuelve a qué carrito fue, o null si no estaba cargado.
+     */
+    public function mover(string $codigo): ?string
+    {
+        $destino = $this->otro();
+
+        if ($cliente = $this->clienteId()) {
+            $movido = DB::transaction(function () use ($cliente, $codigo, $destino) {
+                // lockForUpdate: si otra persona lo mueve o lo quita a la vez,
+                // no se suma dos veces en el otro carrito.
+                $cantidad = $this->enBase($cliente)->where('codigo', $codigo)->lockForUpdate()->value('cantidad');
+
+                if ($cantidad === null) {
+                    return false;
+                }
+
+                $this->sumarEnBase($cliente, $destino, $codigo, (int) $cantidad);
+                $this->enBase($cliente)->where('codigo', $codigo)->delete();
+
+                return true;
+            });
+
+            return $movido ? $destino : null;
+        }
+
+        $lineas = Session::get($this->claveSesion(), []);
+
+        if (! isset($lineas[$codigo])) {
+            return null;
+        }
+
+        $claveDestino = $destino === self::ALTERNATIVO ? self::SESSION_KEY . '_' . self::ALTERNATIVO : self::SESSION_KEY;
+        $otras = Session::get($claveDestino, []);
+        // Se quita y se vuelve a poner: queda último, o sea arriba de todo.
+        $cantidad = (int) $lineas[$codigo] + (int) ($otras[$codigo] ?? 0);
+        unset($lineas[$codigo], $otras[$codigo]);
+        $otras[$codigo] = $cantidad;
+
+        Session::put($this->claveSesion(), $lineas);
+        Session::put($claveDestino, $otras);
+
+        return $destino;
+    }
+
     public function vaciar(): void
     {
         if ($cliente = $this->clienteId()) {

@@ -24,7 +24,7 @@
     @if(session('success'))<div class="alert-success">{{ session('success') }}</div>@endif
 
     {{-- Resumen --}}
-    <div class="grid grid-cols-2 gap-3 lg:grid-cols-5">
+    <div class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
         @php
             $tarjetas = [
                 ['Todo el catálogo', $totales['total'], 'estado=todos', ''],
@@ -32,6 +32,7 @@
                 ['Ocultos', $totales['ocultos'], 'estado=ocultos', 'text-slate-600'],
                 ['En oferta', $totales['ofertas'], 'oferta=1', 'text-[#E11A22]'],
                 ['En el banner', $totales['destacados'], 'estado=todos&destacado=1', 'text-[#002B56]'],
+                ['Pesados', $totales['pesados'], 'estado=todos&pesado=1', 'text-amber-700'],
             ];
         @endphp
 
@@ -104,6 +105,11 @@
                            class="h-4 w-4 rounded border-slate-300 accent-[#002B56]">
                     En el banner
                 </label>
+                <label class="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+                    <input type="checkbox" name="pesado" value="1" @checked($filtros['pesado'])
+                           class="h-4 w-4 rounded border-slate-300 accent-amber-600">
+                    Pesados
+                </label>
             </div>
 
             <div class="flex items-end gap-2">
@@ -115,7 +121,7 @@
 
     {{-- Listado --}}
     <div class="overflow-x-auto rounded-xl border border-slate-100 bg-white shadow-sm">
-        <table class="admin-mobile-table w-full min-w-[900px] text-sm text-slate-700">
+        <table class="admin-mobile-table w-full min-w-[980px] text-sm text-slate-700">
             <thead class="border-b border-slate-100 bg-slate-50 text-xs font-semibold uppercase text-slate-400">
                 <tr>
                     <th class="w-[70px] px-4 py-3"><span class="sr-only">Imagen</span></th>
@@ -125,6 +131,7 @@
                     <th class="px-4 py-3 text-center">Stock</th>
                     <th class="px-4 py-3 text-center">Estado</th>
                     <th class="px-4 py-3 text-center">Banner</th>
+                    <th class="px-4 py-3 text-center">Pesado</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-50">
@@ -200,9 +207,13 @@
                                 <span class="text-slate-300" title="No se muestra en el sitio">—</span>
                             @endif
                         </td>
+
+                        <td data-label="Pesado" class="px-4 py-3 text-center">
+                            @include('livewire.catalogo.partials.boton-pesado')
+                        </td>
                     </tr>
                 @empty
-                    <tr><td colspan="7" class="px-6 py-10 text-center text-sm text-slate-500">Ningún producto coincide con esos filtros</td></tr>
+                    <tr><td colspan="8" class="px-6 py-10 text-center text-sm text-slate-500">Ningún producto coincide con esos filtros</td></tr>
                 @endforelse
             </tbody>
         </table>

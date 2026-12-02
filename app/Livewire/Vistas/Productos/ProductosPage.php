@@ -50,6 +50,13 @@ class ProductosPage extends Component
 
     public bool $soloOfertas = false;
 
+    /**
+     * Sólo los productos marcados como pesados. Se entra desde «Pesados» del
+     * header (/productos?pesados=1); los demás filtros siguen funcionando.
+     */
+    #[Url(except: false)]
+    public bool $pesados = false;
+
     /** Preferencias de visualización. */
     #[Url(except: 'lista')]
     public string $vista = 'lista';
@@ -123,6 +130,8 @@ class ProductosPage extends Component
 
     public function limpiar(): void
     {
+        // «pesados» no va: es la sección del header, se sale con su switch o
+        // con «Productos».
         $this->reset(['q', 'soloOfertas', 'marca', 'rubro', 'oem', 'codigo', 'tipo']);
         $this->nuevaBusqueda();
     }
@@ -247,6 +256,7 @@ class ProductosPage extends Component
             'codigo' => $this->codigo,
             'tipo' => $this->tipo,
             'solo_ofertas' => $this->soloOfertas,
+            'pesados' => $this->pesados,
         ];
 
         $paginador = $catalogo->paginados($filtros, $this->porPagina);

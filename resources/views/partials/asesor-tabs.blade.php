@@ -1,0 +1,12 @@
+<div class="flex gap-1 overflow-x-auto border-b border-slate-200">
+    <a href="{{ route('admin.asesor.index') }}" class="whitespace-nowrap px-4 py-2 text-sm font-medium {{ request()->routeIs('admin.asesor.index') ? 'border-b-2 border-[#002B56] text-[#002B56]' : 'text-slate-500 hover:text-slate-700' }}">Configuración</a>
+    <a href="{{ route('admin.asesor.modelos') }}" class="whitespace-nowrap px-4 py-2 text-sm font-medium {{ request()->routeIs('admin.asesor.modelos') ? 'border-b-2 border-[#002B56] text-[#002B56]' : 'text-slate-500 hover:text-slate-700' }}">Modelos</a>
+    <a href="{{ route('admin.asesor.estilos') }}" class="whitespace-nowrap px-4 py-2 text-sm font-medium {{ request()->routeIs('admin.asesor.estilos') ? 'border-b-2 border-[#002B56] text-[#002B56]' : 'text-slate-500 hover:text-slate-700' }}">Estilos</a>
+    <a href="{{ route('admin.asesor.reglas') }}" class="whitespace-nowrap px-4 py-2 text-sm font-medium {{ request()->routeIs('admin.asesor.reglas') ? 'border-b-2 border-[#002B56] text-[#002B56]' : 'text-slate-500 hover:text-slate-700' }}">Reglas</a>
+    <a href="{{ route('admin.asesor.probar') }}" class="px-4 py-2 text-sm font-medium {{ request()->routeIs('admin.asesor.probar') ? 'border-b-2 border-[#002B56] text-[#002B56]' : 'text-slate-500 hover:text-slate-700' }}">Probar</a>
+    <a href="{{ route('admin.asesor.busqueda') }}" class="px-4 py-2 text-sm font-medium {{ request()->routeIs('admin.asesor.busqueda') ? 'border-b-2 border-[#002B56] text-[#002B56]' : 'text-slate-500 hover:text-slate-700' }}">Búsqueda</a>
+    <a href="{{ route('admin.asesor.aprendizaje') }}" class="whitespace-nowrap px-4 py-2 text-sm font-medium {{ request()->routeIs('admin.asesor.aprendizaje') ? 'border-b-2 border-[#002B56] text-[#002B56]' : 'text-slate-500 hover:text-slate-700' }}">Aprendizaje</a>
+    <a href="{{ route('admin.asesor.versiones') }}" class="whitespace-nowrap px-4 py-2 text-sm font-medium {{ request()->routeIs('admin.asesor.versiones') ? 'border-b-2 border-[#002B56] text-[#002B56]' : 'text-slate-500 hover:text-slate-700' }}">Versiones</a>
+    <a href="{{ route('admin.asesor.bandeja') }}" class="px-4 py-2 text-sm font-medium {{ request()->routeIs('admin.asesor.bandeja*') ? 'border-b-2 border-[#002B56] text-[#002B56]' : 'text-slate-500 hover:text-slate-700' }}">Bandeja</a>
+    <a href="{{ route('admin.asesor.analitica') }}" class="px-4 py-2 text-sm font-medium {{ request()->routeIs('admin.asesor.analitica') ? 'border-b-2 border-[#002B56] text-[#002B56]' : 'text-slate-500 hover:text-slate-700' }}">Analítica</a>
+</div>

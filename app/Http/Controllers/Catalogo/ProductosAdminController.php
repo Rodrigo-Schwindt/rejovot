@@ -33,6 +33,7 @@ class ProductosAdminController extends Controller
             'stock' => $texto('stock'),
             'oferta' => $request->boolean('oferta'),
             'destacado' => $request->boolean('destacado'),
+            'pesado' => $request->boolean('pesado'),
         ];
 
         $productos = $this->consulta($filtros)
@@ -52,6 +53,7 @@ class ProductosAdminController extends Controller
                 'ocultos' => Product::where('oculto', true)->count(),
                 'destacados' => Product::where('destacado', true)->count(),
                 'ofertas' => Product::publicables()->enOferta()->count(),
+                'pesados' => Product::where('pesado', true)->count(),
             ],
         ]);
     }
@@ -72,6 +74,16 @@ class ProductosAdminController extends Controller
         return back()->with('success', $producto->destacado
             ? "«{$producto->code}» se agregó al banner."
             : "«{$producto->code}» se quitó del banner.");
+    }
+
+    /** Marca o desmarca el producto como pesado (en el sitio: «Pesados» del header). */
+    public function pesado(Product $producto)
+    {
+        $producto->update(['pesado' => ! $producto->pesado]);
+
+        return back()->with('success', $producto->pesado
+            ? "«{$producto->code}» se marcó como pesado."
+            : "«{$producto->code}» ya no está marcado como pesado.");
     }
 
     /** Metadata del producto: la automática y, si hay, la escrita a mano. */
@@ -152,6 +164,10 @@ class ProductosAdminController extends Controller
 
         if ($filtros['destacado']) {
             $query->where('destacado', true);
+        }
+
+        if ($filtros['pesado']) {
+            $query->where('pesado', true);
         }
 
         return $query;

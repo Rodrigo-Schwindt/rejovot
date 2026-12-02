@@ -208,6 +208,11 @@ class CatalogoLocal implements CatalogoRepository
             $query->enOferta();
         }
 
+        // «Pesados» del header: los que el admin marcó como pesados.
+        if (! empty($filtros['pesados'])) {
+            $query->where('pesado', true);
+        }
+
         if ($this->coincidencias) {
             $sub = $this->coincidencias->toSql();
             $bindings = $this->coincidencias->getBindings();
@@ -232,6 +237,15 @@ class CatalogoLocal implements CatalogoRepository
             $query->orderByRaw(
                 'CASE WHEN products.code = ? THEN 0 WHEN products.name LIKE ? THEN 1 ELSE 2 END',
                 [$this->textoBuscado, '%' . $this->escaparLike($this->textoBuscado) . '%'],
+            );
+
+            // Dentro de las que tienen el término en el nombre, primero donde aparece
+            // más temprano: una «TECLA BALIZA» gana a un conmutador que sólo menciona
+            // «balizas» en una descripción larga. INSTR existe en MySQL y en sqlite.
+            $termino = mb_strtolower($this->textoBuscado);
+            $query->orderByRaw(
+                'CASE WHEN INSTR(LOWER(products.name), ?) > 0 THEN INSTR(LOWER(products.name), ?) ELSE 999999 END',
+                [$termino, $termino],
             );
         }
 

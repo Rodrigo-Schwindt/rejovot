@@ -10,7 +10,7 @@
         // Cambia con cada filtro, vista o página: fuerza a redibujar el listado
         // completo y así las filas/cards vuelven a animar su entrada.
         $firmaListado = md5(json_encode([
-            $q, $marca, $rubro, $codigo, $oem, $tipo, $soloOfertas,
+            $q, $marca, $rubro, $codigo, $oem, $tipo, $soloOfertas, $pesados,
             $vista, $mostrador, $porPagina, $paginador->currentPage(),
         ]));
         $objetivosCarga = 'q, marca, rubro, codigo, oem, tipo, soloOfertas, buscar, limpiar, cambiarVista, mostrador, porPagina, gotoPage, nextPage, previousPage';
@@ -48,6 +48,29 @@
                             <span class="absolute left-[3px] h-[16px] w-[16px] rounded-full bg-white transition-transform duration-300 ease-out {{ $vista === 'lista' ? 'translate-x-[20px]' : '' }}"></span>
                         </button>
                         <span class="{{ $vista === 'lista' ? 'font-semibold text-slate-900' : '' }}">Lista</span>
+                    </div>
+
+                    {{-- Todos / Pesados. Es un link (wire:navigate) y no un wire:click: así
+                         el header también pasa de «Productos» a «Pesados». Conserva los
+                         demás filtros. «Limpiar» no lo toca: se sale con este switch o
+                         con «Productos» del header. --}}
+                    @php
+                        $urlPesados = route('productos', array_filter([
+                            'q' => $q, 'marca' => $marca, 'rubro' => $rubro, 'oem' => $oem,
+                            'codigo' => $codigo, 'tipo' => $tipo,
+                            'vista' => $vista !== 'lista' ? $vista : null,
+                            'pesados' => $pesados ? null : 1,
+                        ], fn ($v) => $v !== null && $v !== ''));
+                    @endphp
+                    <div class="flex items-center gap-3 text-[14px] text-slate-700 max-sm:contents">
+                        <span class="{{ $pesados ? '' : 'font-semibold text-slate-900' }} max-sm:justify-self-end">Todos</span>
+                        <a wire:navigate href="{{ $urlPesados }}"
+                           class="relative inline-flex h-[22px] w-[42px] shrink-0 cursor-pointer items-center rounded-full bg-[#002B56]"
+                           role="switch" aria-checked="{{ $pesados ? 'true' : 'false' }}"
+                           aria-label="Ver sólo los productos pesados">
+                            <span class="absolute left-[3px] h-[16px] w-[16px] rounded-full bg-white transition-transform duration-300 ease-out {{ $pesados ? 'translate-x-[20px]' : '' }}"></span>
+                        </a>
+                        <span class="{{ $pesados ? 'font-semibold text-slate-900' : '' }}">Pesados</span>
                     </div>
 
                     @include('livewire.vistas.carrito.partials.switch-carrito', ['enGrilla' => true])

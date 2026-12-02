@@ -186,7 +186,10 @@
                 Productos
             </a>
 
-
+            <a href="{{ route('admin.asesor.index') }}" class="nav-item {{ request()->routeIs('admin.asesor.*') ? 'active-link' : '' }}">
+                <svg class="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.5A8 8 0 1 1 21 12Z"/></svg>
+                Asesor IA
+            </a>
 
             <a href="{{ route('admin.precios.index') }}" class="nav-item {{ request()->routeIs('admin.precios.*') ? 'active-link' : '' }}">
                 <svg class="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2Z"/></svg>

@@ -81,7 +81,23 @@
         <span class="sr-only">{{ $stockTexto }}</span>
     </td>
 
-    <td class="w-[76px] px-2 py-3 text-center">
+    <td class="px-2 py-3 text-center whitespace-nowrap">
+        {{-- Pasar al otro carrito (principal ↔ alternativo). Sólo con cliente
+             elegido: es cuando se puede ir y volver entre los dos. --}}
+        @if($clienteActivo)
+            @php
+                $haciaAlternativo = $carritoActivo !== \App\Services\Carrito\Carrito::ALTERNATIVO;
+                $textoMover = $haciaAlternativo ? 'Pasar al carrito alternativo' : 'Pasar al carrito principal';
+            @endphp
+            <button type="button" wire:click="mover('{{ $producto['codigo'] }}')"
+                    wire:loading.attr="disabled" wire:target="mover('{{ $producto['codigo'] }}')"
+                    class="mr-1.5 inline-flex h-[46px] w-[52px] cursor-pointer items-center justify-center rounded-[6px] border transition disabled:opacity-50 {{ $haciaAlternativo ? 'border-[#E11A22] text-[#E11A22] hover:bg-[#E11A22]' : 'border-[#002B56] text-[#002B56] hover:bg-[#002B56]' }} hover:text-white"
+                    title="{{ $textoMover }}" aria-label="{{ $textoMover }}: {{ $producto['codigo'] }}">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 16H3m0 0 4 4m-4-4 4-4M17 8h4m0 0-4-4m4 4-4 4M3 16h14M21 8H7"/>
+                </svg>
+            </button>
+        @endif
         <button type="button" wire:click="quitar('{{ $producto['codigo'] }}')"
                 wire:confirm="¿Quitar {{ $producto['codigo'] }} del carrito?"
                 wire:loading.attr="disabled" wire:target="quitar('{{ $producto['codigo'] }}')"
