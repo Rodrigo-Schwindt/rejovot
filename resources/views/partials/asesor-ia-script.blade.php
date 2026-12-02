@@ -8,6 +8,7 @@
             abierto: false,
             draft: '',
             pensando: false,
+            enviando: false,
             pensandoTexto: 'Buscando en el catálogo…',
             seq: 0,
             modo: 'ia',
@@ -46,6 +47,7 @@
             },
             async poll() {
                 if (!this.abierto) { this.detenerPoll(); return; }
+                if (this.enviando) { return; } // no pisar el envío en curso con el polling (duplicaría el mensaje del cliente)
                 try {
                     const res = await fetch('{{ route('asesor.mensajes') }}?after=' + this.ultimoId, {
                         headers: { 'Accept': 'application/json' },
@@ -66,10 +68,11 @@
             },
             async enviar(text) {
                 const texto = (text ?? this.draft).trim();
-                if (!texto || this.pensando) return;
+                if (!texto || this.pensando || this.enviando) return;
                 if (text === undefined) this.draft = '';
                 this.mensajes.push({ key: 'c' + (++this.seq), rol: 'cliente', texto, hora: this.horaAhora() });
-                this.pensando = (this.modo === 'ia');
+                this.pensando = (this.modo !== 'humano'); // "Buscando…" también en pendiente (la IA responde); solo con un vendedor (humano) no
+                this.enviando = true;
                 this.scrollAbajo();
                 try {
                     const res = await fetch('{{ route('asesor.enviar') }}', {
@@ -94,11 +97,12 @@
                     this.mensajes.push({ key: 'e' + (++this.seq), rol: 'asistente', id: 0, texto: 'Uy, no pude responder en este momento. Probá de nuevo en un rato o escribinos por WhatsApp.', productos: [], hora: this.horaAhora(), feedback: null });
                 } finally {
                     this.pensando = false;
+                    this.enviando = false;
                     this.scrollAbajo();
                 }
             },
             async enviarFoto(file) {
-                if (!file || this.pensando) return;
+                if (!file || this.pensando || this.enviando) return;
                 if (!file.type.startsWith('image/') || file.size > 8 * 1024 * 1024) {
                     this.mensajes.push({ key: 'e' + (++this.seq), rol: 'asistente', id: 0, texto: 'Mandame una foto (JPG, PNG o WEBP) de hasta 8 MB.', productos: [], hora: this.horaAhora(), feedback: null });
                     this.scrollAbajo(); this.$refs.file.value = ''; return;
@@ -107,8 +111,9 @@
                 const caption = this.draft.trim();
                 this.draft = '';
                 this.mensajes.push({ key: 'c' + (++this.seq), rol: 'cliente', texto: caption, imagen: blob, hora: this.horaAhora() });
-                this.pensando = (this.modo === 'ia');
+                this.pensando = (this.modo !== 'humano'); // "Buscando…" también en pendiente (la IA responde); solo con un vendedor (humano) no
                 this.pensandoTexto = 'Leyendo la foto…';
+                this.enviando = true;
                 this.scrollAbajo();
                 const form = new FormData();
                 form.append('foto', file);
@@ -134,6 +139,7 @@
                     this.mensajes.push({ key: 'e' + (++this.seq), rol: 'asistente', id: 0, texto: (e.message || 'No pude procesar la foto ahora. Escribime el código de la pieza o qué repuesto buscás y te ayudo igual.'), productos: [], hora: this.horaAhora(), feedback: null });
                 } finally {
                     this.pensando = false;
+                    this.enviando = false;
                     this.pensandoTexto = 'Buscando en el catálogo…';
                     this.scrollAbajo();
                     this.$refs.file.value = '';
