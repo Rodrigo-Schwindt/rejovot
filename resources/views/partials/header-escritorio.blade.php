@@ -11,7 +11,7 @@
         ['label' => 'Productos', 'route' => 'productos', 'exacto' => (request()->routeIs('productos') && ! $enPesados) || (request()->routeIs('producto') && ! $desdeVehiculos)],
         // Es Productos con el filtro de pesados, no una página aparte.
         // Se ve como el botón Carrito, con un camión rojo.
-        ['label' => 'Pesados', 'route' => 'productos', 'params' => ['pesados' => 1], 'exacto' => $enPesados, 'boton' => true],
+        ['label' => 'LÍNEA PESADA', 'route' => 'productos', 'params' => ['pesados' => 1], 'exacto' => $enPesados, 'boton' => true],
         ['label' => 'Búsqueda por marca', 'route' => 'vehiculos', 'activo' => $desdeVehiculos, 'privada' => true],
         ['label' => 'Mis Pedidos', 'route' => 'pedidos', 'privada' => true],
     ];
