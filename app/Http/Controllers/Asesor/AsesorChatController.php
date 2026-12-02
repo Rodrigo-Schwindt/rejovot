@@ -30,17 +30,22 @@ class AsesorChatController extends Controller
         $msgCliente = $conversacion->mensajes()->create(['rol' => 'cliente', 'cuerpo' => $cuerpo]);
         $conversacion->update(['ultimo_at' => now()]);
 
-        // Reglas de derivación: si el mensaje dispara una regla activa, va a la bandeja.
+        // Reglas de derivación: la conversación entra a la bandeja (modo 'pendiente') y le
+        // damos el WhatsApp de ventas, PERO la IA sigue atendiendo mientras un vendedor se
+        // conecta. El vendedor toma el control solo cuando contesta (pasa a 'humano').
         if ($conversacion->modo === 'ia' && ($regla = AiRule::derivaPor($cuerpo)) !== null) {
             $conversacion->update(['modo' => 'pendiente']);
-            $cuerpoSistema = $regla->mensaje ?: 'Te derivamos con un vendedor de Rejovot. En un ratito te responde por acá mismo.';
+            $wsp = preg_replace('/\D/', '', (string) config('asesor.ventas_whatsapp'));
+            $cuerpoSistema = ($regla->mensaje ?: 'Te derivo con un vendedor de Rejovot.')
+                .' Si tarda en conectarse, escribinos directo por WhatsApp: https://wa.me/'.$wsp.' Mientras tanto seguí consultándome lo que necesites.';
             $sistema = $conversacion->mensajes()->create(['rol' => 'sistema', 'cuerpo' => $cuerpoSistema]);
 
             return response()->json(['id' => $sistema->id, 'rol' => 'sistema', 'texto' => $sistema->cuerpo, 'hora' => $this->hora($sistema), 'modo' => 'pendiente']);
         }
 
-        // Si ya está con un vendedor (o esperándolo), la IA no responde: lo contesta una persona.
-        if ($conversacion->modo !== 'ia') {
+        // Solo si un vendedor ya tomó la conversación (modo 'humano') la IA se calla: contesta la
+        // persona. En 'pendiente' la IA sigue atendiendo (ya se avisó y se dio el WhatsApp).
+        if ($conversacion->modo === 'humano') {
             return response()->json(['modo' => $conversacion->modo, 'clienteId' => $msgCliente->id]);
         }
 
@@ -59,7 +64,7 @@ class AsesorChatController extends Controller
             'texto' => $mensaje->cuerpo,
             'productos' => $mensaje->productos,
             'hora' => $this->hora($mensaje),
-            'modo' => 'ia',
+            'modo' => $conversacion->modo,
         ]);
     }
 
@@ -81,7 +86,7 @@ class AsesorChatController extends Controller
         $msgCliente = $conversacion->mensajes()->create(['rol' => 'cliente', 'cuerpo' => $caption !== '' ? $caption : '[Foto de la pieza]']);
         $conversacion->update(['ultimo_at' => now()]);
 
-        if ($conversacion->modo !== 'ia') {
+        if ($conversacion->modo === 'humano') {
             return response()->json(['modo' => $conversacion->modo, 'clienteId' => $msgCliente->id]);
         }
 
@@ -105,7 +110,7 @@ class AsesorChatController extends Controller
             'texto' => $mensaje->cuerpo,
             'productos' => $mensaje->productos,
             'hora' => $this->hora($mensaje),
-            'modo' => 'ia',
+            'modo' => $conversacion->modo,
         ]);
     }
 
