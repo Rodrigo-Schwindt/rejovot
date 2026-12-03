@@ -13,6 +13,8 @@ return new class extends Migration
 {
     public function up(): void
     {
+        $driver = Schema::getConnection()->getDriverName();
+
         Schema::create('categories', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('odoo_id')->unique();
@@ -29,7 +31,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('products', function (Blueprint $table) {
+        Schema::create('products', function (Blueprint $table) use ($driver) {
             $table->id();
             $table->unsignedBigInteger('odoo_id')->unique();
             $table->unsignedBigInteger('odoo_tmpl_id')->index();
@@ -48,7 +50,10 @@ return new class extends Migration
             $table->timestamp('odoo_write_date')->nullable()->index();
             $table->timestamps();
 
-            $table->fullText(['name', 'code', 'oem_codes']);
+            // FULLTEXT solo existe en MySQL (producción); sqlite de los tests no lo soporta.
+            if ($driver === 'mysql') {
+                $table->fullText(['name', 'code', 'oem_codes']);
+            }
         });
     }
 
