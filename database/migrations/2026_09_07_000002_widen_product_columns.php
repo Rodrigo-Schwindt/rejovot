@@ -12,31 +12,44 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('products', function (Blueprint $table) {
-            $table->dropFullText(['name', 'code', 'oem_codes']);
-        });
+        // FULLTEXT solo existe en MySQL (producción); sqlite de los tests no lo soporta.
+        $mysql = Schema::getConnection()->getDriverName() === 'mysql';
+
+        if ($mysql) {
+            Schema::table('products', function (Blueprint $table) {
+                $table->dropFullText(['name', 'code', 'oem_codes']);
+            });
+        }
 
         Schema::table('products', function (Blueprint $table) {
             $table->text('name')->change();
         });
 
-        Schema::table('products', function (Blueprint $table) {
-            $table->fullText(['name', 'code', 'oem_codes']);
-        });
+        if ($mysql) {
+            Schema::table('products', function (Blueprint $table) {
+                $table->fullText(['name', 'code', 'oem_codes']);
+            });
+        }
     }
 
     public function down(): void
     {
-        Schema::table('products', function (Blueprint $table) {
-            $table->dropFullText(['name', 'code', 'oem_codes']);
-        });
+        $mysql = Schema::getConnection()->getDriverName() === 'mysql';
+
+        if ($mysql) {
+            Schema::table('products', function (Blueprint $table) {
+                $table->dropFullText(['name', 'code', 'oem_codes']);
+            });
+        }
 
         Schema::table('products', function (Blueprint $table) {
             $table->string('name')->change();
         });
 
-        Schema::table('products', function (Blueprint $table) {
-            $table->fullText(['name', 'code', 'oem_codes']);
-        });
+        if ($mysql) {
+            Schema::table('products', function (Blueprint $table) {
+                $table->fullText(['name', 'code', 'oem_codes']);
+            });
+        }
     }
 };
